@@ -209,7 +209,7 @@ function renderGame() {
   else [[3, 1], [6, 2]].forEach(([at, i]) => h.push(n >= at || G.done
     ? `<div class="hint intel"><small>📡 Signal received · telemetry ${i}</small>${esc(p.h[i])}</div>`
     : `<div class="hint locked">📡 Telemetry ${i} arrives on launch ${at}…</div>`));
-  if (G.helps.probe || G.done) h.push(`<div class="hint intel"><small>🛰️ Probe</small>Starts with “${p.t[0].toUpperCase()}” · ${p.t.replace(/ /g, '').length} letters</div>`);
+  if (G.helps.probe || G.done) h.push(`<div class="hint intel"><small>🛰️ Probe</small>${G.done ? `“${p.t.toUpperCase()}” · ` : ''}${p.t.replace(/ /g, '').length} letters${p.t.includes(' ') ? ' (two words)' : ''}</div>`);
   $('#hints').innerHTML = h.join('');
   let cells = ''; for (let i = 0; i < 8; i++) cells += `<span class="cell ${i >= G.fuel ? 'empty' : ''}"></span>`;
   $('#fuelCells').innerHTML = cells; $('#fuelTxt').textContent = `${G.fuel}/8`;
@@ -486,13 +486,13 @@ function openLogin() {
       <form id="lgForm"><label for="lgName">Callsign</label><input class="f" id="lgName" placeholder="e.g. Nebula_07" maxlength="20" minlength="2" required>
         <label for="lgMail">Email</label><input class="f" id="lgMail" type="email" placeholder="you@example.com" required>
         <button class="btn violet" style="width:100%;margin-top:14px">Email me a magic link</button></form>
-      <button class="btn ghost" id="lgGoogle" style="width:100%;margin-top:8px">Continue with Google</button>`;
+      ${CFG.GOOGLE_AUTH ? '<button class="btn ghost" id="lgGoogle" style="width:100%;margin-top:8px">Continue with Google</button>' : ''}`;
     $('#lgForm').onsubmit = async e => {
       e.preventDefault(); store.set('graviton:pendingCallsign', $('#lgName').value.trim());
       try { await Backend.signInEmail($('#lgMail').value.trim()); $('#loginBody').innerHTML = '<h2 style="margin-top:0">📬 Check your inbox</h2><p>We sent you a magic link. Open it on this device to activate your licence.</p>'; }
       catch (err) { toast('Could not send the link: ' + err.message); }
     };
-    $('#lgGoogle').onclick = async () => { const n = prompt('Choose your callsign (2–20 characters):', ''); if (!n) return; store.set('graviton:pendingCallsign', n.trim().slice(0, 20)); try { await Backend.signInGoogle(); } catch (err) { toast(err.message); } };
+    if ($('#lgGoogle')) $('#lgGoogle').onclick = async () => { const n = prompt('Choose your callsign (2–20 characters):', ''); if (!n) return; store.set('graviton:pendingCallsign', n.trim().slice(0, 20)); try { await Backend.signInGoogle(); } catch (err) { toast(err.message); } };
   } else {
     $('#loginBody').innerHTML = `
       <h2 style="margin-top:0">🪪 Pilot licence</h2>

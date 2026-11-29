@@ -14,6 +14,8 @@ window.GRAVITON_CONFIG = {
   // The anon key is meant to be public; security comes from the row-level policies in supabase/schema.sql.
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
+  // Show "Continue with Google" only after enabling the Google provider in Supabase → Authentication.
+  GOOGLE_AUTH: false,
 
   // Optional sponsor strip at the bottom of the page. Off until someone wants to advertise.
   SPONSOR: { enabled: false, html: "", contact: "" },
