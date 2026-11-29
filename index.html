@@ -71,7 +71,17 @@ form.guess input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #7c5cff3
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tools .btn{font-size:13px;padding:8px 12px}
-.msg{min-height:22px;font-size:14px;color:var(--cyan);margin-top:8px}
+.msg{min-height:22px;font-size:14px;color:var(--cyan);margin-top:4px}
+.fuel #fuelTxt{font-size:13px;color:var(--muted)}
+.fuel .cell{width:10px;height:10px;border-radius:50%}
+.hint.new{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.compass{margin-top:6px;font-size:13px;color:#c9ccf0;position:relative}
+.compass b{color:#ffcf8a;font-weight:600}
+details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
+ol.steps{padding-left:20px;line-height:1.5}
+ol.steps li{margin-bottom:8px}
 .guesses{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .g{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0a0d20;position:relative;overflow:hidden}
 .g .bar{position:absolute;left:0;top:0;bottom:0;opacity:.18;pointer-events:none}
@@ -150,13 +160,11 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <div class="logo"><span class="dot"></span>GRAVITON</div>
   <div class="tag" id="tagline">Every concept has its pull.</div>
   <nav>
-    <button data-v="game" class="on">🚀 Mission</button>
-    <button data-v="atlas">🗺️ Atlas</button>
-    <button data-v="pilot">👩‍🚀 Pilot</button>
-    <button data-v="rank">✨ Constellation</button>
-    <button data-v="feedback">📡 Signal Base</button>
+    <button data-v="game" class="on">Play</button>
+    <button data-v="atlas">Atlas</button>
+    <button data-v="pilot">Profile</button>
     <button id="helpBtn" aria-label="How to play">?</button>
-    <button id="loginBtn" class="pilot-btn">Pilot licence</button>
+    <button id="loginBtn" class="pilot-btn">Sign in</button>
   </nav>
 </header>
 
@@ -167,41 +175,36 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
       <div class="card orbit-wrap">
         <canvas id="orbit" aria-label="Orbit map of your guesses"></canvas>
         <div class="orbit-top"><span id="otLeft">Hidden body</span><span id="otRight"></span></div>
-        <div class="orbit-legend">Closer to the centre = stronger pull</div>
+        <div class="orbit-legend">The closer to the centre, the closer in meaning</div>
       </div>
       <div class="card">
         <div class="mission-head">
-          <div>
-            <h2 id="mTitle">Mission #—</h2>
-            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-              <span class="pill" id="mDate"></span>
-              <span class="pill">Difficulty <span class="diff" id="mDiff"></span></span>
-              <span class="pill hot" id="mCat" style="display:none"></span>
-            </div>
-          </div>
-          <span class="pill mono" title="Time until the next mission">💥 Big Bang in <span id="bigbang">--:--:--</span></span>
-        </div>
-        <div class="modes">
-          <button data-mode="daily" class="on">☀️ Daily</button>
-          <button data-mode="wormhole">🌀 Wormhole</button>
-          <button data-mode="free">🛰️ Free Orbit</button>
-          <button id="eclipseBtn" title="No telemetry, no vectors. Mass ×1.25">🌘 Eclipse: off</button>
+          <h2 id="mTitle">Mission #—</h2>
+          <span class="pill" id="mDate"></span>
         </div>
         <div id="wormholePick" style="display:none;margin:8px 0" class="tools"></div>
         <div class="hints" id="hints"></div>
-        <div class="fuel"><span>⛽</span><div class="cells" id="fuelCells"></div><span class="mono" id="fuelTxt"></span><span class="timer mono" id="timer" title="Flight time (starts when you start typing)">⏱ 0:00</span></div>
         <form class="guess" id="guessForm" autocomplete="off">
-          <input id="guessIn" placeholder="Launch a concept…" maxlength="30" autocapitalize="off" spellcheck="false" aria-label="Your guess">
-          <button class="btn" id="launchBtn">Launch</button>
+          <input id="guessIn" placeholder="Type a word…" maxlength="30" autocapitalize="off" spellcheck="false" aria-label="Your guess">
+          <button class="btn" id="launchBtn">Guess</button>
         </form>
-        <div class="hint-horizon">⚠ EVENT HORIZON · last launch</div>
-        <div class="tools">
-          <button class="btn ghost" id="scanBtn">🔬 Spectral scan · 2⛽</button>
-          <button class="btn ghost" id="probeBtn">🛰️ Probe · 3⛽</button>
-          <button class="btn ghost" id="resultBtn" style="display:none">📜 Flight log</button>
-        </div>
+        <div class="fuel"><div class="cells" id="fuelCells" aria-hidden="true"></div><span id="fuelTxt"></span><span class="timer mono" id="timer" title="Faster = higher score. Starts when you type.">⏱ 0:00</span></div>
+        <div class="hint-horizon">⚠ Last guess!</div>
         <div class="msg" id="msg" role="status"></div>
         <div class="guesses" id="guesses"></div>
+        <div class="tools">
+          <button class="btn ghost" id="hintBtn">💡 Hint</button>
+          <button class="btn ghost" id="resultBtn" style="display:none">📜 See result</button>
+        </div>
+        <details class="more">
+          <summary>More ways to play</summary>
+          <div class="modes">
+            <button data-mode="daily" class="on">☀️ Today</button>
+            <button data-mode="wormhole">🌀 Past days</button>
+            <button data-mode="free">🛰️ Practice</button>
+            <button id="eclipseBtn" title="No extra clues or scale hints. Mass ×1.25">🌘 Hard mode: off</button>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -253,7 +256,7 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
 </main>
 
 <div class="sponsor" id="sponsor"><div class="slot" id="sponsorSlot"></div></div>
-<footer>GRAVITON · <span id="footTag">Words with gravitas.</span> · <button id="privacyBtn">Privacy</button><span id="advertise"></span></footer>
+<footer>GRAVITON · <span id="footTag">Words with gravitas.</span> · <button data-v="rank">Leaderboard</button> · <button data-v="feedback">Feedback</button> · <button id="privacyBtn">Privacy</button><span id="advertise"></span></footer>
 
 <div class="modal" id="resultModal"><div class="box"><button class="x" data-close aria-label="Close">×</button><div id="resultBody"></div></div></div>
 <div class="modal" id="loginModal"><div class="box"><button class="x" data-close aria-label="Close">×</button><div id="loginBody"></div></div></div>
@@ -265,26 +268,25 @@ footer button{background:none;border:none;color:var(--muted);text-decoration:und
   <p class="note">Template text — review it with a legal adviser before launch.</p>
 </div></div>
 <div class="modal" id="helpModal"><div class="box"><button class="x" data-close aria-label="Close">×</button>
-  <h2 style="margin-top:0">How to fly</h2>
-  <p>Every day a <b>concept</b> hides at the centre of an orbit: an invention, a place, a phenomenon, an idea. You start with one vague clue and launch words to get closer.</p>
-  <p><b>🌀 Gravity (affinity)</b>: each word lands in an orbit. The more related it is, the closer to the centre. Its distance is its rank: the target sits at <b>0</b>.</p>
-  <p style="font-size:14px;color:var(--muted)">Deep Space → Drift → High Orbit → Stable Orbit → Orbital Capture → 💥 Impact</p>
-  <p><b>🧭 Mass vectors (scale)</b>: arrows show how the target compares to your word in <i>size, age, abstraction, speed and everydayness</i>. ▲ a bit more · ▲▲ much more · ▲▲▲ way more (▼ less).</p>
-  <p><b>⛽ Fuel</b>: 8 units, 1 per launch. Telemetry (a sharper clue) arrives on launches 3 and 6. Scan and Probe cost extra fuel.</p>
-  <p><b>⏱ Score</b>: fewer launches and a faster flight score higher. The clock starts when you start typing.</p>
-  <p><b>☄️ Special days</b>: meteor showers double your mass; holidays bring rare Atlas cards.</p>
-  <button class="btn" data-close style="width:100%;margin-top:8px">Lift off!</button>
+  <h2 style="margin-top:0">How to play</h2>
+  <ol class="steps">
+    <li><b>Find today's hidden word</b> in 8 guesses. Read the clue and type any word.</li>
+    <li><b>Watch where it lands.</b> The closer to the centre, the closer in meaning. The number is its distance: the answer is <b>0</b>.</li>
+    <li><b>Follow the tip.</b> “The answer is <i>older</i> than clock” tells you which way to go next.</li>
+  </ol>
+  <p style="color:var(--muted);font-size:14px">New clues appear after guesses 3 and 6. Fewer guesses and a faster time give a better score. Land and you discover a real place in space.</p>
+  <button class="btn" data-close style="width:100%;margin-top:8px">Let's go</button>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1.1.1"></script>
-<script src="js/content.js?v=1.1.1"></script>
-<script src="js/vocab-extra.js?v=1.1.1"></script>
+<script src="config.js?v=1.2.0"></script>
+<script src="js/content.js?v=1.2.0"></script>
+<script src="js/vocab-extra.js?v=1.2.0"></script>
 <script>
   // Load the Supabase client only when the game is configured to go online.
   if (GRAVITON_CONFIG.SUPABASE_URL) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>');
 </script>
-<script src="js/backend.js?v=1.1.1"></script>
-<script src="js/game.js?v=1.1.1"></script>
+<script src="js/backend.js?v=1.2.0"></script>
+<script src="js/game.js?v=1.2.0"></script>
 </body>
 </html>

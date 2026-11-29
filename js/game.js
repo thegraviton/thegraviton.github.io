@@ -72,7 +72,7 @@ function vectors(tk, gk) {
     const d = T[i] - G[i], a = Math.abs(d);
     if (a <= 1) return { c: 'eq', t: `≈ similar ${lab[2]}` };
     const n = a <= 3 ? 1 : a <= 6 ? 2 : 3, up = d > 0;
-    return { c: up ? 'up' : 'down', t: `${(up ? '▲' : '▼').repeat(n)} ${up ? lab[0] : lab[1]}` };
+    return { c: up ? 'up' : 'down', n: a, t: `${n > 1 ? (n > 2 ? 'way ' : 'much ') : ''}${up ? lab[0] : lab[1]}`.replace(/^(much|way) more /, '$1 more ') };
   });
 }
 
@@ -198,36 +198,37 @@ function renderEvent() {
 }
 function renderGame() {
   const p = puzzle();
-  $('#mTitle').textContent = G.mode === 'daily' ? `Mission #${G.no}` : G.mode === 'wormhole' ? `Archive #${G.no}` : 'Free Orbit';
-  $('#mDate').textContent = G.mode === 'free' ? 'Practice · doesn\'t affect your streak' : fmtDate(dateOf(G.no));
-  $('#mDiff').textContent = '●'.repeat(p.d) + '○'.repeat(7 - p.d);
-  const cat = $('#mCat'); cat.style.display = (G.helps.scan || G.done) ? '' : 'none'; cat.textContent = '🔬 ' + p.c;
+  $('#mTitle').textContent = G.mode === 'daily' ? `Mission #${G.no}` : G.mode === 'wormhole' ? `Past mission #${G.no}` : 'Practice';
+  $('#mDate').textContent = G.mode === 'free' ? 'Doesn\'t count for your streak' : fmtDate(dateOf(G.no));
   $$('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === G.mode));
-  $('#eclipseBtn').textContent = '🌘 Eclipse: ' + (G.eclipse ? 'on' : 'off'); $('#eclipseBtn').classList.toggle('on', G.eclipse);
-  const n = G.guesses.length, h = [`<div class="hint"><small>Opening clue</small>${esc(p.h[0])}</div>`];
-  if (G.eclipse) h.push('<div class="hint locked">🌘 Eclipse mode: no telemetry, no vectors.</div>');
-  else [[3, 1], [6, 2]].forEach(([at, i]) => h.push(n >= at || G.done
-    ? `<div class="hint intel"><small>📡 Signal received · telemetry ${i}</small>${esc(p.h[i])}</div>`
-    : `<div class="hint locked">📡 Telemetry ${i} arrives on launch ${at}…</div>`));
-  if (G.helps.probe || G.done) h.push(`<div class="hint intel"><small>🛰️ Probe</small>${G.done ? `“${p.t.toUpperCase()}” · ` : ''}${p.t.replace(/ /g, '').length} letters${p.t.includes(' ') ? ' (two words)' : ''}</div>`);
-  $('#hints').innerHTML = h.join('');
+  $('#eclipseBtn').textContent = '🌘 Hard mode: ' + (G.eclipse ? 'on' : 'off'); $('#eclipseBtn').classList.toggle('on', G.eclipse);
+  // Clues simply appear: clue 1 always, clue 2 after guess 3, clue 3 after guess 6 (none in hard mode).
+  const n = G.guesses.length, unlocked = G.eclipse && !G.done ? 1 : n >= 6 || G.done ? 3 : n >= 3 ? 2 : 1;
+  const h = p.h.slice(0, unlocked).map((t, i) => `<div class="hint ${i > 0 ? 'intel' : ''} ${i === unlocked - 1 && i > 0 && G.freshClue ? 'new' : ''}"><small>Clue ${i + 1}</small>${esc(t)}</div>`);
+  if (G.helps.scan || G.done) h.push(`<div class="hint intel"><small>Category</small>${esc(p.c)}</div>`);
+  if (G.helps.probe || G.done) h.push(`<div class="hint intel"><small>Length</small>${G.done ? `“${p.t.toUpperCase()}” · ` : ''}${p.t.replace(/ /g, '').length} letters${p.t.includes(' ') ? ' (two words)' : ''}</div>`);
+  $('#hints').innerHTML = h.join(''); G.freshClue = false;
   let cells = ''; for (let i = 0; i < 8; i++) cells += `<span class="cell ${i >= G.fuel ? 'empty' : ''}"></span>`;
-  $('#fuelCells').innerHTML = cells; $('#fuelTxt').textContent = `${G.fuel}/8`;
+  $('#fuelCells').innerHTML = cells; $('#fuelTxt').textContent = G.done ? '' : `${G.fuel} guess${G.fuel === 1 ? '' : 'es'} left`;
   document.body.classList.toggle('horizon', !G.done && G.fuel === 1);
   $('#guessIn').disabled = $('#launchBtn').disabled = G.done;
-  $('#scanBtn').disabled = G.done || G.helps.scan || G.fuel < 3;
-  $('#probeBtn').disabled = G.done || G.helps.probe || G.fuel < 4;
+  const hb = $('#hintBtn'), next = !G.helps.scan ? ['category', 2] : !G.helps.probe ? ['word length', 3] : null;
+  hb.style.display = G.done ? 'none' : '';
+  hb.textContent = next ? `💡 Hint: ${next[0]} (costs ${next[1]} guesses)` : '💡 No hints left';
+  hb.disabled = !next || G.fuel <= next[1];
   $('#resultBtn').style.display = G.done ? '' : 'none';
   const last = G.guesses[G.guesses.length - 1], R = ranking(p);
   $('#guesses').innerHTML = [...G.guesses].sort((a, b) => a.rank - b.rank).map(g => {
     const z = zone(g.rank), pct = Math.max(4, 100 - Math.log(g.rank) / Math.log(R.total) * 100);
-    const vec = (!G.eclipse && g.rank > 1) ? `<div class="vecs">${vectors(norm(p.t), g.key).map(v => `<span class="vec ${v.c}">${v.t}</span>`).join('')}</div>` : '';
+    // Scale hints only on the latest guess, and only the two that differ most.
+    const tips = (g === last && !G.eclipse && g.rank > 1 && !G.done) ? vectors(norm(p.t), g.key).filter(v => v.c !== 'eq').sort((a, b) => b.n - a.n).slice(0, 2) : [];
+    const comp = tips.length ? `<div class="compass">The answer is ${tips.map(v => `<b>${v.t}</b>`).join(' and ')} than “${esc(g.w)}”.</div>` : '';
     return `<div class="g ${g === last ? 'last' : ''}"><div class="bar" style="width:${pct}%;background:${z[2]}"></div>
-      <div class="row"><span class="w">${esc(g.w)}</span><span><span class="zone">${z[1]}</span> · <span class="dist mono">${g.rank === 1 ? '0' : g.rank.toLocaleString('en')} ly</span></span></div>${vec}</div>`;
+      <div class="row"><span class="w">${esc(g.w)}</span><span><span class="zone">${z[1]}</span> · <span class="dist mono">${g.rank === 1 ? '0' : g.rank.toLocaleString('en')}</span></span></div>${comp}</div>`;
   }).join('');
-  $('#otRight').textContent = G.done ? (G.won ? '💥 ' + p.body.name : 'Signal lost') : `${n} launch${n === 1 ? '' : 'es'}`;
+  $('#otRight').textContent = G.done ? (G.won ? '💥 ' + p.body.name : 'Signal lost') : `${n} guess${n === 1 ? '' : 'es'}`;
   $('#otLeft').textContent = G.done ? p.body.type : 'Hidden body';
-  $('#fbMission').value = G.mode === 'free' ? 'Free Orbit' : `#${G.no}`;
+  $('#fbMission').value = G.mode === 'free' ? 'Practice' : `#${G.no}`;
   renderEvent(); renderClock();
 }
 const renderClock = () => { $('#timer').textContent = '⏱ ' + fmtTime(elapsed() / 1000); };
@@ -247,7 +248,8 @@ function launch(raw) {
   spend(1); G.guesses.push({ key, w: V.get(key).w, rank }); addTrail(rank);
   if (rank === 1) { finish(true); return; }
   const z = zone(rank), tele = (G.guesses.length === 3 || G.guesses.length === 6) && !G.eclipse;
-  say(`${z[1]} · ${rank.toLocaleString('en')} light-years away.` + (tele ? ' 📡 Signal received!' : G.fuel === 2 ? ' ' + pick(PUNS.low, seed) : ''));
+  G.freshClue = tele;
+  say(`${z[1]} · distance ${rank.toLocaleString('en')}.` + (tele ? ' 💡 New clue!' : G.fuel === 2 ? ' ' + pick(PUNS.low, seed) : ''));
   if (G.fuel <= 0) { finish(false); return; }
   persist(); renderGame();
 }
@@ -297,7 +299,7 @@ function openResult() {
       <p style="margin:6px 0">The concept was <b style="text-transform:uppercase;letter-spacing:.1em">${esc(p.t)}</b></p>
     </div>
     <div class="habit"><span class="e">${e}</span><div><b>${hn} · ${G.score}%</b><div style="font-size:13px;color:var(--muted)">${hd}</div>
-      ${G.won ? `<div class="score-break">${FUEL_SCORE[Math.min(G.used, 8)]} for ${G.used} fuel · ${pen ? `−${pen} for ${fmtTime(G.secs)} flight time` : `no time penalty (${fmtTime(G.secs)})`}</div>` : ''}</div></div>
+      ${G.won ? `<div class="score-break">${FUEL_SCORE[Math.min(G.used, 8)]} for ${G.used} guess${G.used === 1 ? '' : 'es'} · ${pen ? `−${pen} for ${fmtTime(G.secs)}` : `no time penalty (${fmtTime(G.secs)})`}</div>` : ''}</div></div>
     <div class="bell" id="bell"><h4>Today's pilots</h4><div class="sub">Plotting the curve…</div></div>
     <div style="display:flex;justify-content:space-between;font-size:14px;margin:6px 0;gap:8px;flex-wrap:wrap">
       <span>+${G.gain} mass${G.mode !== 'daily' ? ' (practice ×0.1)' : ''}${G.eclipse ? ' · 🌘×1.25' : ''}${G.special ? ' · 🎉×1.5' : ''}${G.shower ? ' · ☄️×2' : ''}</span>
@@ -308,7 +310,7 @@ function openResult() {
     <div class="share-pre mono" style="margin-top:12px">${esc(shareText())}</div>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn" id="shareBtn" style="flex:1">Share</button>
-      <button class="btn ghost" id="moreBtn" style="flex:1">🛰️ Free Orbit</button>
+      <button class="btn ghost" id="moreBtn" style="flex:1">🛰️ Practice</button>
     </div>
     <div class="countdown">Next mission (Big Bang) in <b class="cd">--:--:--</b></div>
     ${meta.profiles[meta.active].guest ? '<div class="note">👩‍🚀 Playing as a guest. <a href="#" id="toLogin">Get your pilot licence</a> to keep your mass, streak and Atlas on every device.</div>' : ''}`;
@@ -326,7 +328,7 @@ function openResult() {
 // ───────── Bell curve of the day's scores
 async function loadBell() {
   const el = $('#bell'); if (!el) return;
-  if (G.mode === 'free') { el.innerHTML = '<h4>Free Orbit</h4><div class="sub">Practice flights aren\'t ranked. The curve lives on daily missions.</div>'; return; }
+  if (G.mode === 'free') { el.innerHTML = '<h4>Practice</h4><div class="sub">Practice games aren\'t ranked. The curve is for daily missions.</div>'; return; }
   const d = await Backend.distribution(G.no);
   if (!$('#bell')) return;
   renderBell(el, d, G.score);
@@ -364,7 +366,7 @@ function renderBell(el, d, mine) {
     ? (total < 3 ? `You're one of the first ${total} pilot${total === 1 ? '' : 's'} today` : `You outscored ${pct}% of ${total.toLocaleString('en')} pilots`)
     : 'Your flights so far';
   const sub = global
-    ? `Score = fewer launches + faster flight. Mean ${Math.round(mean)} · ${d.lost} lost in the drift${total < 3 ? ' · the curve fills in as more pilots land' : ''}`
+    ? `Score = fewer guesses + faster time. Mean ${Math.round(mean)} · ${d.lost} lost in the drift${total < 3 ? ' · the curve fills in as more pilots land' : ''}`
     : `Offline mode: the community curve appears once the game is connected online. ${winners} landing${winners === 1 ? '' : 's'} · ${d.lost} lost.`;
   el.innerHTML = `<h4>${headline}</h4><div class="sub">${sub}</div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score distribution from 0 to 100. Your score: ${mine}.${pct !== null ? ' Percentile ' + pct + '.' : ''}">
@@ -381,11 +383,15 @@ function renderBell(el, d, mine) {
 // ───────── Controls
 $('#guessIn').addEventListener('keydown', () => { if (G && !G.done) startClock(); });
 $('#guessForm').onsubmit = e => { e.preventDefault(); const v = $('#guessIn').value; $('#guessIn').value = ''; launch(v); };
-$('#scanBtn').onclick = () => { if (G.fuel < 3) return; startClock(); spend(2); G.helps.scan = true; say('🔬 Scan complete: category revealed.'); persist(); renderGame(); };
-$('#probeBtn').onclick = () => { if (G.fuel < 4) return; startClock(); spend(3); G.helps.probe = true; say('🛰️ The probe is back with data.'); persist(); renderGame(); };
+$('#hintBtn').onclick = () => {
+  if (G.done) return; startClock();
+  if (!G.helps.scan) { if (G.fuel <= 2) return; spend(2); G.helps.scan = true; say('💡 Category revealed.'); }
+  else if (!G.helps.probe) { if (G.fuel <= 3) return; spend(3); G.helps.probe = true; say('💡 Word length revealed.'); }
+  persist(); renderGame();
+};
 $('#resultBtn').onclick = openResult;
 $('#eclipseBtn').onclick = () => {
-  if (G.guesses.length || G.done) { toast('Choose Eclipse mode before your first launch'); return; }
+  if (G.guesses.length || G.done) { toast('Turn on hard mode before your first guess'); return; }
   eclipse = !eclipse; G.eclipse = eclipse; persist(); renderGame();
 };
 function setMode(m) {
@@ -403,7 +409,7 @@ function renderWormhole() {
   $$('#wormholePick [data-no]').forEach(b => b.onclick = () => { newGame(+b.dataset.no, 'wormhole'); trails = []; say(''); renderGame(); });
 }
 $$('.modes [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-$$('nav [data-v]').forEach(b => b.onclick = () => show(b.dataset.v));
+$$('[data-v]').forEach(b => b.onclick = () => { show(b.dataset.v); scrollTo(0, 0); });
 function show(v) {
   $$('nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -524,7 +530,7 @@ async function onSignedIn(user) {
 async function signOut() { if (Backend.online) await Backend.signOut(); switchProfile('guest'); }
 function switchProfile(id) {
   meta.active = id; saveMeta(); P = store.get('graviton:p:' + id, blank());
-  $('#loginBtn').textContent = meta.profiles[id].guest ? 'Pilot licence' : '👩‍🚀 ' + meta.profiles[id].name;
+  $('#loginBtn').textContent = meta.profiles[id].guest ? 'Sign in' : '👩‍🚀 ' + meta.profiles[id].name;
   setMode(mode); const v = ($$('nav [data-v].on')[0] || {}).dataset; if (v) show(v.v);
 }
 $('#loginBtn').onclick = openLogin;
@@ -533,7 +539,7 @@ $('#loginBtn').onclick = openLogin;
 function tick() {
   const n = now(), nx = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.floor((nx - n) / 1000);
   const t = [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
-  $('#bigbang').textContent = t; $$('.cd').forEach(e => e.textContent = t);
+  $$('.cd').forEach(e => e.textContent = t);
   if (G && G.running) renderClock();
   if (G && G.mode === 'daily' && G.no !== todayNo() && !FAKE_TODAY) setMode('daily');
 }
