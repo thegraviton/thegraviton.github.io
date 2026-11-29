@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAVITON</title>
+<meta name="description" content="GRAVITON · Todo concepto tiene su atracción. El juego diario de pistas y gravedad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060f; --panel:#0d1024cc; --panel-solid:#0d1024; --line:#262b52; --text:#e8eaff; --muted:#8d92c2;
+  --accent:#ffb347; --accent2:#7c5cff; --good:#4ade80; --cyan:#5ad1ff; --danger:#ff5a6e;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mono{font-family:"JetBrains Mono",monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--cyan)}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:#05060fdd;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.32em;font-size:20px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo .dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--accent) 45%,#7a3a00);box-shadow:0 0 14px var(--accent)}
+.tag{font-size:11px;color:var(--muted);letter-spacing:.08em}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 13px;font-size:14px;color:var(--muted)}
+nav button.on{color:var(--text);border-color:var(--line);background:#141938}
+.pilot-btn{background:linear-gradient(135deg,var(--accent2),#4a2fd0)!important;color:#fff!important;border:none!important}
+
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 130px}
+.view{display:none}.view.on{display:block}
+
+/* Game layout */
+.game{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.game{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(6px)}
+.orbit-wrap{position:relative;aspect-ratio:1/1;padding:0;overflow:hidden}
+#orbit{width:100%;height:100%;display:block}
+.orbit-legend{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--muted);line-height:1.6}
+.orbit-top{position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.mission-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.mission-head h2{margin:0;font-size:22px;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#0a0d20}
+.pill.hot{color:var(--accent);border-color:#6b4a1a}
+.diff{letter-spacing:2px;color:var(--accent)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.modes button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0a0d20;color:var(--muted)}
+.modes button.on{color:var(--text);border-color:var(--accent2);background:#1a1544}
+
+.hints{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.hint{border-left:3px solid var(--accent);padding:8px 12px;background:#14112a;border-radius:0 10px 10px 0}
+.hint small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.hint.locked{border-left-color:var(--line);color:var(--muted);background:#0a0d20;font-style:italic}
+.hint.intel{border-left-color:var(--cyan)}
+
+.fuel{display:flex;align-items:center;gap:10px;margin:8px 0 12px}
+.fuel .cells{display:flex;gap:4px}
+.fuel .cell{width:18px;height:22px;border-radius:4px;background:linear-gradient(180deg,#ffd27a,#ff8a1a);box-shadow:0 0 8px #ff8a1a66}
+.fuel .cell.empty{background:#1a1d3a;box-shadow:none}
+.fuel .cell.bonus{background:linear-gradient(180deg,#9bf0ff,#2aa8d8);box-shadow:0 0 8px #2aa8d866}
+
+form.guess{display:flex;gap:8px}
+form.guess input{flex:1;min-width:0;background:#070918;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);font:inherit;font-size:17px;outline:none}
+form.guess input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #7c5cff33}
+.btn{border:none;border-radius:12px;padding:12px 18px;background:linear-gradient(135deg,var(--accent),#ff7a1a);color:#1a0d00;font-weight:700}
+.btn.ghost{background:#141938;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.violet{background:linear-gradient(135deg,var(--accent2),#4a2fd0);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools .btn{font-size:13px;padding:8px 12px}
+.msg{min-height:22px;font-size:14px;color:var(--cyan);margin-top:8px}
+
+.guesses{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.g{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0a0d20;position:relative;overflow:hidden}
+.g .bar{position:absolute;left:0;top:0;bottom:0;opacity:.18;pointer-events:none}
+.g .row{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+.g .w{font-weight:700;font-size:17px;text-transform:capitalize}
+.g .zone{font-size:12px;color:var(--muted)}
+.g .dist{font-size:13px}
+.g.last{border-color:var(--accent2)}
+.vecs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;position:relative}
+.vec{font-size:11.5px;padding:3px 8px;border-radius:999px;background:#151a3a;color:#c9ccf0;border:1px solid #232850}
+.vec.up{color:#ffcf8a}.vec.down{color:#8fd8ff}.vec.eq{color:var(--muted)}
+
+/* Event horizon */
+body.horizon .orbit-wrap{box-shadow:inset 0 0 120px #000,0 0 40px #ff5a2a44}
+body.horizon #orbit{filter:saturate(1.4) contrast(1.15)}
+body.horizon .hint-horizon{display:block}
+.hint-horizon{display:none;color:var(--danger);font-size:13px;letter-spacing:.06em;margin-top:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* Generic sections */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+h2.sec{font-size:24px;margin:4px 0 4px}
+p.lead{color:var(--muted);margin:0 0 16px}
+.body-visual{width:110px;height:110px;border-radius:50%;margin:8px auto 10px;position:relative}
+.atlas-card{text-align:center}
+.atlas-card.locked .body-visual{background:#0c0f24!important;box-shadow:inset 0 0 20px #000!important;filter:none}
+.atlas-card h4{margin:4px 0 2px}
+.atlas-card .t{font-size:12px;color:var(--muted)}
+.atlas-card p{font-size:13px;color:#c5c8ee;text-align:left}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#0a0d20;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.progress{height:10px;background:#141938;border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.levels span{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.levels span.got{color:var(--text);border-color:var(--accent2);background:#1a1544}
+.dist-bars{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.dist-bars div{display:flex;gap:8px;align-items:center;font-size:12px}
+.dist-bars i{display:block;height:16px;background:var(--accent2);border-radius:4px;min-width:4px}
+
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input.f,select.f,textarea.f{width:100%;background:#070918;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit}
+textarea.f{min-height:110px;resize:vertical}
+
+/* Modals */
+.modal{position:fixed;inset:0;z-index:50;background:#02030acc;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px;position:relative}
+.modal .x{position:absolute;right:12px;top:10px;background:none;border:none;font-size:22px;color:var(--muted)}
+.result-hero{text-align:center}
+.result-hero .big{font-size:44px;margin:4px 0}
+.result-hero h3{margin:2px 0;font-size:24px}
+.habit{display:flex;gap:12px;align-items:center;background:#0a0d20;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.habit .e{font-size:36px}
+.share-pre{background:#070918;border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px}
+.countdown{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+.countdown b{color:var(--text);font-family:"JetBrains Mono",monospace}
+
+/* Ads */
+.ad-banner{position:fixed;left:0;right:0;bottom:0;z-index:30;height:64px;display:flex;align-items:center;justify-content:center;background:#0a0b18;border-top:1px dashed #3a3f6e;color:#5d6296;font-size:12px;letter-spacing:.1em}
+.ad-banner b{color:#8d92c2;margin-right:8px}
+.interstitial{position:fixed;inset:0;z-index:60;background:#03040b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted)}
+.interstitial.on{display:flex}
+.interstitial .slot{width:min(90vw,480px);aspect-ratio:16/10;border:1px dashed #3a3f6e;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cookie{position:fixed;left:16px;right:16px;bottom:76px;z-index:40;max-width:620px;margin:0 auto;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none;font-size:13px}
+.cookie.on{display:block}
+.cookie .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:70;background:#1a1544;border:1px solid var(--accent2);padding:10px 16px;border-radius:12px;display:none}
+.toast.on{display:block}
+.note{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:12px}
+@media (max-width:600px){
+  header{padding:8px 12px;flex-wrap:wrap}
+  .tag{display:none}
+  nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  nav button{white-space:nowrap;font-size:13px;padding:6px 10px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<header>
+  <div class="logo"><span class="dot"></span>GRAVITON</div>
+  <div class="tag">Todo concepto tiene su atracción</div>
+  <nav>
+    <button data-v="game" class="on">🚀 Misión</button>
+    <button data-v="atlas">🗺️ Atlas</button>
+    <button data-v="pilot">👩‍🚀 Piloto</button>
+    <button data-v="rank">✨ Constelación</button>
+    <button data-v="feedback">📡 Señales a la base</button>
+    <button id="helpBtn">?</button>
+    <button id="loginBtn" class="pilot-btn">Licencia</button>
+  </nav>
+</header>
+
+<main>
+  <!-- MISIÓN -->
+  <section id="v-game" class="view on">
+    <div class="game">
+      <div class="card orbit-wrap">
+        <canvas id="orbit"></canvas>
+        <div class="orbit-top"><span id="otLeft">Cuerpo oculto</span><span id="otRight"></span></div>
+        <div class="orbit-legend">Radio = afinidad · cuanto más cerca del centro, más atracción</div>
+      </div>
+      <div class="card">
+        <div class="mission-head">
+          <div>
+            <h2 id="mTitle">Misión #—</h2>
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="pill" id="mDate"></span>
+              <span class="pill">Dificultad <span class="diff" id="mDiff"></span></span>
+              <span class="pill hot" id="mCat" style="display:none"></span>
+            </div>
+          </div>
+          <span class="pill mono" title="Próximo Big Bang">💥 <span id="bigbang">--:--:--</span></span>
+        </div>
+        <div class="modes">
+          <button data-mode="daily" class="on">☀️ Diaria</button>
+          <button data-mode="wormhole">🌀 Agujero de gusano</button>
+          <button data-mode="free">🛰️ Órbita libre</button>
+          <button id="eclipseBtn" title="Sin telemetría ni vectores. Masa ×1,25">🌘 Eclipse: off</button>
+        </div>
+        <div id="wormholePick" style="display:none;margin:8px 0" class="tools"></div>
+
+        <div class="hints" id="hints"></div>
+
+        <div class="fuel"><span>⛽</span><div class="cells" id="fuelCells"></div><span class="mono" id="fuelTxt"></span></div>
+        <form class="guess" id="guessForm" autocomplete="off">
+          <input id="guessIn" placeholder="Lanza un concepto…" maxlength="30" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="launchBtn">Lanzar</button>
+        </form>
+        <div class="hint-horizon">⚠ HORIZONTE DE SUCESOS · último intento</div>
+        <div class="tools">
+          <button class="btn ghost" id="scanBtn">🔬 Escaneo espectral · 2⛽</button>
+          <button class="btn ghost" id="probeBtn">🛰️ Sonda · 3⛽</button>
+          <button class="btn ghost" id="refuelBtn" style="display:none">📺 Repostar +1⛽</button>
+          <button class="btn ghost" id="resultBtn" style="display:none">📜 Ver bitácora</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="guesses" id="guesses"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATLAS -->
+  <section id="v-atlas" class="view">
+    <h2 class="sec">Atlas estelar</h2>
+    <p class="lead" id="atlasLead">Cada impacto desbloquea la ficha del cuerpo celeste donde se escondía el concepto.</p>
+    <div class="grid" id="atlasGrid"></div>
+  </section>
+
+  <!-- PILOTO -->
+  <section id="v-pilot" class="view">
+    <div class="card" id="pilotCard"></div>
+  </section>
+
+  <!-- RANKING -->
+  <section id="v-rank" class="view">
+    <h2 class="sec">Constelación</h2>
+    <p class="lead">Tu grupo de pilotos. Más masa = más gravedad = más arriba.</p>
+    <div class="card" id="rankCard"></div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section id="v-feedback" class="view">
+    <div class="game">
+      <div class="card">
+        <h2 class="sec">📡 Señales a la base</h2>
+        <p class="lead">¿Un fallo? ¿Una idea? ¿Una palabra que debería orbitar más cerca? Transmite.</p>
+        <form id="fbForm">
+          <label>Tipo de señal</label>
+          <select class="f" id="fbType">
+            <option value="calibracion">🎯 Esta palabra debería estar más cerca / lejos</option>
+            <option value="bug">🐞 Fallo técnico</option>
+            <option value="idea">💡 Idea o mejora</option>
+            <option value="otro">🛸 Otra cosa</option>
+          </select>
+          <div id="fbCal">
+            <label>Palabra que probaste</label><input class="f" id="fbWord" placeholder="p. ej. imán">
+            <label>Misión</label><input class="f" id="fbMission" readonly>
+            <label>¿Debería estar…?</label>
+            <select class="f" id="fbDir"><option>Más cerca</option><option>Más lejos</option></select>
+          </div>
+          <label>Mensaje</label><textarea class="f" id="fbMsg" placeholder="Cuéntanos…"></textarea>
+          <div style="margin-top:12px"><button class="btn violet">Transmitir señal</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Señales enviadas</h3>
+        <div id="fbList" style="font-size:14px;color:var(--muted)">Aún no has enviado ninguna señal.</div>
+        <div class="note">Demo: las señales se guardan en este navegador. En la versión online se envían a la base de datos para calibrar la afinidad de las palabras.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ad-banner" id="adBanner"><b>ANUNCIO</b> Espacio publicitario 728×90 · fuera de la zona de juego</div>
+
+<!-- Modals -->
+<div class="modal" id="resultModal"><div class="box"><button class="x" data-close>×</button><div id="resultBody"></div></div></div>
+<div class="modal" id="loginModal"><div class="box"><button class="x" data-close>×</button><div id="loginBody"></div></div></div>
+<div class="modal" id="helpModal"><div class="box"><button class="x" data-close>×</button>
+  <h2 style="margin-top:0">Cómo pilotar</h2>
+  <p>Cada día un <b>concepto</b> se esconde en el centro de una órbita: puede ser un invento, un lugar, un fenómeno o una idea. Empiezas con una pista vaga y lanzas conceptos para acercarte.</p>
+  <p><b>🌀 Gravedad (afinidad)</b>: cada intento aparece en una órbita. Cuanto más relacionado, más cerca del centro. La distancia es su posición en el ranking: a <b>1</b> está el objetivo.</p>
+  <p style="font-size:14px;color:var(--muted)">Espacio profundo → Deriva → Órbita alta → Órbita estable → Captura orbital → 💥 Impacto</p>
+  <p><b>🧭 Vectores de masa (escala)</b>: flechas que indican cómo es el objetivo respecto a tu intento: <i>tamaño, antigüedad, abstracción, velocidad, cotidianidad</i>. ▲ un poco más · ▲▲ bastante más · ▲▲▲ muchísimo más (▼ menos).</p>
+  <p><b>⛽ Combustible</b>: 8 unidades; cada lanzamiento gasta 1. En los intentos 3 y 6 llega <b>telemetría</b> (una pista mejor). Escaneo y Sonda cuestan combustible extra.</p>
+  <p><b>🌍 Habitabilidad</b>: cuanto menos combustible gastes, mejor planeta colonizas. Los puntos se suman a tu <b>masa</b>: de polvo cósmico a cuásar.</p>
+  <button class="btn" data-close style="width:100%;margin-top:8px">¡Despegar!</button>
+</div></div>
+
+<div class="interstitial" id="interstitial">
+  <div class="mono" style="letter-spacing:.2em">TRANSMISIÓN PATROCINADA</div>
+  <div class="slot">Espacio para anuncio a pantalla completa<br>(solo al terminar la partida, nunca a mitad)</div>
+  <button class="btn ghost" id="skipAd" disabled>Saltar en 3</button>
+</div>
+
+<div class="cookie" id="cookie">
+  <b>🍪 Galletas espaciales</b><br>Usamos almacenamiento local para guardar tu progreso. Con tu permiso, también cookies de publicidad personalizada. <span style="color:var(--muted)">(Demo: en producción esto lo gestiona una CMP certificada.)</span>
+  <div class="row"><button class="btn ghost" id="cookieNo">Solo esenciales</button><button class="btn ghost" id="cookieCfg">Configurar</button><button class="btn" id="cookieYes">Aceptar</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+// ───────── Utilidades
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const toast = t => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2200); };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ───────── Vocabulario
+const V = new Map();
+VOCAB_RAW.trim().split('\n').forEach(l=>{
+  const [w,t,d]=l.trim().split('|'); if(!w||!t||!/^\d{5}$/.test(d||'')) return;
+  V.set(norm(w),{w,tags:new Set(t.split(',')),d:[...d].map(Number)});
+});
+const DIMS=[['más grande','más pequeño','tamaño'],['más antiguo','más moderno','antigüedad'],['más abstracto','más concreto','abstracción'],['más rápido','más lento','velocidad'],['más cotidiano','más raro','cotidianidad']];
+const rankCache={};
+function ranking(idx){
+  if(rankCache[idx]) return rankCache[idx];
+  const P=PUZZLES[idx], tk=norm(P.target), T=V.get(tk);
+  P.near.forEach(w=>{ const k=norm(w); if(!V.has(k)) V.set(k,{w,tags:new Set(T.tags),d:T.d.slice()}); });
+  const nearKeys=P.near.map(norm);
+  const sim=e=>{ let inter=0; e.tags.forEach(t=>{ if(T.tags.has(t)) inter++; });
+    const jac=inter/(e.tags.size+T.tags.size-inter);
+    const dd=Math.sqrt(e.d.reduce((s,v,i)=>s+(v-T.d[i])**2,0))/Math.sqrt(5*81);
+    return jac*0.72+(1-dd)*0.28; };
+  const rest=[...V.keys()].filter(k=>k!==tk&&!nearKeys.includes(k)).sort((a,b)=>sim(V.get(b))-sim(V.get(a)));
+  const order=[tk,...nearKeys,...rest], map=new Map();
+  order.forEach((k,i)=>map.set(k,i+1));
+  return rankCache[idx]={map,total:order.length};
+}
+function lookup(raw){
+  const k=norm(raw); if(V.has(k)) return k;
+  if(k.endsWith('es')&&V.has(k.slice(0,-2))) return k.slice(0,-2);
+  if(k.endsWith('s')&&V.has(k.slice(0,-1))) return k.slice(0,-1);
+  return null;
+}
+const ZONES=[[1,'💥 Impacto','#ffd166','💥'],[10,'Captura orbital','#ff8a3d','🌕'],[30,'Órbita estable','#c77dff','🌔'],[80,'Órbita alta','#7c5cff','🌓'],[180,'Deriva','#4a6cd0','🌒'],[1e9,'Espacio profundo','#3a4170','🌑']];
+const zone=r=>ZONES.find(z=>r<=z[0]);
+function vectors(tk,gk){
+  const T=V.get(tk).d,G=V.get(gk).d;
+  return DIMS.map((lab,i)=>{ const d=T[i]-G[i], a=Math.abs(d);
+    if(a<=1) return {c:'eq',t:`≈ ${lab[2]} similar`};
+    const n=a<=3?1:a<=6?2:3, up=d>0;
+    return {c:up?'up':'down',t:`${(up?'▲':'▼').repeat(n)} ${up?lab[0]:lab[1]}`}; });
+}
+
+// ───────── Calendario diario
+const EPOCH=new Date(2026,10,2); // lunes 2 nov 2026 = misión #1
+const dayStart=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const todayNo=()=>Math.floor((dayStart(new Date())-EPOCH)/864e5+0.5)+1;
+const idxOf=no=>((no-1)%PUZZLES.length+PUZZLES.length)%PUZZLES.length;
+const dateOf=no=>new Date(EPOCH.getTime()+(no-1)*864e5);
+const fmtDate=d=>d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const SCORE=[0,100,100,93,85,75,63,50,35,30,25];
+function habitat(score,helps){
+  if(score>=100) return ['🌍','Vergel','Sobrevives y prosperas: agua, aire y temperatura perfectos.'];
+  if(score>=70) return ['🌊','Planeta oceánico','Mucha agua y poca tierra firme. Se vive bien… en barco.'];
+  if(score>=40) return ['🏜️','Desierto habitable','Duro, pero hay vida si sabes dónde buscar.'];
+  if(score>0) return helps?['🔥','Mundo infierno','Te acercaste demasiado a la estrella: zona abrasada.']:['🧊','Roca helada','Demasiado lejos de la estrella: todo se congela.'];
+  return ['🛰️','Perdido en la deriva','Sin combustible. La nave flota a la espera de rescate.'];
+}
+
+// ───────── Perfiles (Licencia de piloto)
+const blank=()=>({mass:0,streak:0,best:0,lastDay:0,assists:0,history:{},atlas:[],feedback:[],crew:false,practice:0});
+let meta=store.get('grav:meta',{active:'guest',profiles:{guest:{name:'Invitado',guest:true}},cookies:null,seenHelp:false});
+let P=store.get('grav:p:'+meta.active,blank());
+const saveP=()=>store.set('grav:p:'+meta.active,P), saveMeta=()=>store.set('grav:meta',meta);
+// v1 guardaba índices de una lista de 14 misiones (A,B); v2 guarda el concepto
+function migrate(){
+  if(P.v===2) return;
+  const legacy=i=>i<7?i:i+14;
+  P.atlas=(P.atlas||[]).map(i=>typeof i==='number'?PUZZLES[legacy(i)].target:i);
+  Object.values(P.history||{}).forEach(h=>{ const s=h.state; if(s&&!s.target){ s.idx=legacy(s.idx); s.target=PUZZLES[s.idx].target; } });
+  P.v=2; saveP();
+}
+const level=m=>{ let i=0; LEVELS.forEach((l,j)=>{ if(m>=l[1]) i=j; }); return i; };
+
+// ───────── Estado de partida
+let G=null, eclipse=false, mode='daily';
+function newGame(no,m){
+  const saved = m==='daily' ? P.history[no]?.state : null;
+  if(saved){ G=saved; G.mode='daily'; const i=PUZZLES.findIndex(p=>p.target===G.target); if(i>=0) G.idx=i; return; }
+  G={mode:m,no,idx:idxOf(no),target:PUZZLES[idxOf(no)].target,guesses:[],fuel:8,fuelMax:8,used:0,helps:{scan:false,probe:false},done:false,won:false,eclipse,refuel:false,score:0};
+}
+function persist(){ if(G.mode==='daily'){ P.history[G.no]=Object.assign(P.history[G.no]||{},{state:G}); saveP(); } }
+
+// ───────── Render juego
+function renderGame(){
+  const Pz=PUZZLES[G.idx];
+  $('#mTitle').textContent=(G.mode==='daily'?'Misión #':G.mode==='wormhole'?'Archivo #':'Órbita libre · #')+G.no;
+  $('#mDate').textContent=G.mode==='free'?'Práctica · no cuenta para la racha':fmtDate(dateOf(G.no));
+  $('#mDiff').textContent='●'.repeat(Pz.diff)+'○'.repeat(7-Pz.diff);
+  const cat=$('#mCat'); cat.style.display=(G.helps.scan||G.done)?'':'none'; cat.textContent='🔬 '+Pz.cat;
+  $$('.modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===G.mode));
+  $('#eclipseBtn').textContent='🌘 Eclipse: '+(G.eclipse?'on':'off');
+  $('#eclipseBtn').classList.toggle('on',G.eclipse);
+  // pistas
+  const n=G.guesses.length, h=[];
+  h.push(`<div class="hint"><small>Pista inicial</small>${esc(Pz.hints[0])}</div>`);
+  if(G.eclipse) h.push(`<div class="hint locked">🌘 Modo Eclipse: sin telemetría ni vectores.</div>`);
+  else [[3,1],[6,2]].forEach(([at,i])=>h.push(n>=at||G.done?`<div class="hint intel"><small>📡 Señal recibida · telemetría ${i}</small>${esc(Pz.hints[i])}</div>`:`<div class="hint locked">📡 Telemetría ${i} al intento ${at}…</div>`));
+  if(G.helps.probe||G.done){ const t=Pz.target; h.push(`<div class="hint intel"><small>🛰️ Sonda</small>Empieza por «${t[0].toUpperCase()}» · ${norm(t).replace(/ /g,'').length} letras</div>`); }
+  $('#hints').innerHTML=h.join('');
+  // combustible
+  let cells=''; for(let i=0;i<G.fuelMax;i++) cells+=`<span class="cell ${i>=G.fuel?'empty':''} ${i>=8?'bonus':''}"></span>`;
+  $('#fuelCells').innerHTML=cells; $('#fuelTxt').textContent=`${G.fuel}/${G.fuelMax}`;
+  document.body.classList.toggle('horizon',!G.done&&G.fuel===1);
+  $('#guessIn').disabled=$('#launchBtn').disabled=G.done;
+  $('#scanBtn').disabled=G.done||G.helps.scan||G.fuel<3;
+  $('#probeBtn').disabled=G.done||G.helps.probe||G.fuel<4;
+  $('#refuelBtn').style.display=(G.mode!=='daily'&&!G.done&&!G.refuel&&!P.crew)?'':'none';
+  $('#resultBtn').style.display=G.done?'':'none';
+  // intentos ordenados por distancia
+  const last=G.guesses[G.guesses.length-1];
+  const sorted=[...G.guesses].sort((a,b)=>a.rank-b.rank);
+  $('#guesses').innerHTML=sorted.map(g=>{ const z=zone(g.rank);
+    const pct=Math.max(4,100-Math.log(g.rank)/Math.log(ranking(G.idx).total)*100);
+    const vec=(!G.eclipse&&g.rank>1)?`<div class="vecs">${vectors(norm(Pz.target),g.key).map(v=>`<span class="vec ${v.c}">${v.t}</span>`).join('')}</div>`:'';
+    return `<div class="g ${g===last?'last':''}"><div class="bar" style="width:${pct}%;background:${z[2]}"></div>
+      <div class="row"><span class="w">${esc(g.w)}</span><span><span class="zone">${z[1]}</span> · <span class="dist mono">${g.rank===1?'0':g.rank} al</span></span></div>${vec}</div>`; }).join('');
+  $('#otRight').textContent=G.done?(G.won?'💥 '+Pz.body.name:'Señal perdida'):`${G.guesses.length} lanzamientos`;
+  $('#otLeft').textContent=G.done?Pz.body.type:'Cuerpo oculto';
+  $('#fbMission').value=`#${G.no} (${G.mode})`;
+}
+const say=t=>{ $('#msg').textContent=t; };
+
+function spend(n){ G.fuel-=n; G.used+=n; }
+function launch(raw){
+  if(G.done||!raw.trim()) return;
+  const Pz=PUZZLES[G.idx], tk=norm(Pz.target), rk=norm(raw);
+  let key = (rk===tk||Pz.accept.map(norm).includes(rk)) ? tk : lookup(raw);
+  if(!key){ say(`🛰️ «${raw}» no aparece en el catálogo estelar. No gastas combustible: prueba otra palabra.`); return; }
+  if(G.guesses.some(g=>g.key===key)){ say('Ese objeto ya está en órbita.'); return; }
+  const rank=ranking(G.idx).map.get(key);
+  spend(1);
+  G.guesses.push({key,w:V.get(key).w,rank,t:Date.now()});
+  addTrail(rank);
+  if(rank===1){ finish(true); return; }
+  const z=zone(rank);
+  say(`${z[1]} · a ${rank} años luz.` + (G.guesses.length===3||G.guesses.length===6?(G.eclipse?'':' 📡 ¡Señal recibida!'):''));
+  if(G.fuel<=0) finish(false);
+  persist(); renderGame();
+}
+function finish(won){
+  G.done=true; G.won=won;
+  G.score= won ? (SCORE[Math.min(G.used,10)]||25) : 0;
+  const Pz=PUZZLES[G.idx];
+  let gain = G.score*(G.eclipse?1.25:1);
+  if(G.mode!=='daily') gain=Math.round(gain*0.1); else gain=Math.round(gain);
+  G.gain=gain;
+  // racha + masa (solo la diaria la primera vez)
+  if(G.mode==='daily'&&!P.history[G.no]?.counted){
+    const gap=G.no-P.lastDay; let assistUsed=false;
+    if(P.lastDay===0||gap===1) P.streak++;
+    else if(gap===2&&P.assists>0){ P.assists--; P.streak++; assistUsed=true; }
+    else if(gap>1) P.streak=1;
+    if(P.streak>0&&P.streak%7===0) P.assists++;
+    P.best=Math.max(P.best,P.streak); P.lastDay=G.no; P.mass+=gain;
+    P.history[G.no]=Object.assign(P.history[G.no]||{},{counted:true,score:G.score,won,used:G.used,state:G});
+    G.assistUsed=assistUsed;
+  } else if(G.mode!=='daily'){ P.mass+=gain; P.practice++; }
+  if(won&&!P.atlas.includes(PUZZLES[G.idx].target)) P.atlas.push(PUZZLES[G.idx].target);
+  persist(); saveP(); renderGame();
+  say(won?`💥 ¡Impacto! Has aterrizado en ${Pz.body.name}.`:`Sin combustible. El objetivo era «${Pz.target}».`);
+  setTimeout(()=>showAd(()=>openResult()), won?900:600);
+}
+function shareText(){
+  const Pz=PUZZLES[G.idx], [e,name]=habitat(G.score,G.helps.scan||G.helps.probe);
+  const phases=G.guesses.map(g=>zone(g.rank)[3]).join('');
+  return `GRAVITON #${G.no}${G.mode!=='daily'?' (práctica)':''}${G.eclipse?' 🌘':''} · ${e} Habitabilidad ${G.score}%\n${phases}${G.won?'':'🛰️'}  ⛽ ${G.fuel} restantes${G.refuel?' (repostado)':''}\nTodo concepto tiene su atracción`;
+}
+function openResult(){
+  const Pz=PUZZLES[G.idx], B=Pz.body, [e,hn,hd]=habitat(G.score,G.helps.scan||G.helps.probe);
+  const lv=level(P.mass), L=LEVELS[lv], next=LEVELS[lv+1];
+  $('#resultBody').innerHTML=`
+    <div class="result-hero">
+      <div class="mono" style="color:var(--muted);font-size:12px;letter-spacing:.15em">${G.won?'ATERRIZAJE COMPLETADO':'MISIÓN FALLIDA'}</div>
+      <div class="body-visual" style="background:${B.g};box-shadow:0 0 50px ${B.glow}"></div>
+      <h3>${esc(B.name)}</h3>
+      <div style="color:var(--muted);font-size:13px">${esc(B.type)} · ${esc(B.dist)}</div>
+      <p style="font-style:italic;color:var(--accent);margin:10px 0 4px">«${esc(B.pun)}»</p>
+      <p style="font-size:14px;text-align:left">${esc(B.fact)}</p>
+      <p style="margin:6px 0">El concepto era <b style="text-transform:uppercase;letter-spacing:.1em">${esc(Pz.target)}</b></p>
+    </div>
+    <div class="habit"><span class="e">${e}</span><div><b>${hn} · ${G.score}%</b><div style="font-size:13px;color:var(--muted)">${hd}</div></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;margin:6px 0">
+      <span>+${G.gain} de masa ${G.mode!=='daily'?'(práctica ×0,1)':''}${G.eclipse?' · 🌘 ×1,25':''}</span>
+      <span>${G.mode==='daily'?'🔁 Órbitas: '+P.streak:''}</span></div>
+    ${G.assistUsed?'<div class="note">🪐 Usaste una <b>Asistencia gravitatoria</b> para mantener la racha.</div>':''}
+    <div style="font-size:13px;color:var(--muted)">${L[2]} ${L[0]} · ${P.mass} masa${next?` · faltan ${next[1]-P.mass} para ${next[2]} ${next[0]}`:' · ¡nivel máximo!'}</div>
+    <div class="progress"><i style="width:${next?Math.min(100,(P.mass-L[1])/(next[1]-L[1])*100):100}%"></i></div>
+    <div class="share-pre mono" style="margin-top:12px">${esc(shareText())}</div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" id="shareBtn" style="flex:1">Compartir</button>
+      <button class="btn ghost" id="moreBtn" style="flex:1">🛰️ Órbita libre</button>
+    </div>
+    <div class="note">📊 Comunidad (simulado en la demo): el ${18+(G.no*7)%30}% de los pilotos impactó en 4 intentos o menos.</div>
+    <div class="countdown">Próximo lanzamiento (Big Bang) en <b class="cd">--:--:--</b></div>
+    ${meta.profiles[meta.active].guest?'<div class="note">👩‍🚀 Juegas como invitado. <a href="#" id="toLogin">Saca tu licencia de piloto</a> para guardar masa, racha y Atlas.</div>':''}`;
+  $('#resultModal').classList.add('on'); tick();
+  $('#shareBtn').onclick=()=>{ const t=shareText(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado al portapapeles 🚀'),()=>toast('No se pudo copiar')); };
+  $('#moreBtn').onclick=()=>{ $('#resultModal').classList.remove('on'); setMode('free'); };
+  const tl=$('#toLogin'); if(tl) tl.onclick=ev=>{ ev.preventDefault(); $('#resultModal').classList.remove('on'); openLogin(); };
+}
+function showAd(cb){
+  if(P.crew||!meta.cookies){ cb(); return; }
+  const el=$('#interstitial'), b=$('#skipAd'); el.classList.add('on'); let s=3; b.disabled=true; b.textContent='Saltar en 3';
+  const iv=setInterval(()=>{ s--; if(s>0){ b.textContent='Saltar en '+s; } else { clearInterval(iv); b.disabled=false; b.textContent='Saltar ›'; } },1000);
+  b.onclick=()=>{ el.classList.remove('on'); cb(); };
+}
+
+// ───────── Controles
+$('#guessForm').onsubmit=e=>{ e.preventDefault(); const v=$('#guessIn').value; $('#guessIn').value=''; launch(v); };
+$('#scanBtn').onclick=()=>{ if(G.fuel<3) return; spend(2); G.helps.scan=true; say('🔬 Escaneo completado: categoría revelada.'); persist(); renderGame(); };
+$('#probeBtn').onclick=()=>{ if(G.fuel<4) return; spend(3); G.helps.probe=true; say('🛰️ La sonda ha vuelto con datos.'); persist(); renderGame(); };
+$('#refuelBtn').onclick=()=>showAd(()=>{ G.refuel=true; G.fuel++; G.fuelMax++; say('⛽ +1 de combustible. Tu puntuación quedará marcada como repostada.'); renderGame(); });
+$('#resultBtn').onclick=openResult;
+$('#eclipseBtn').onclick=()=>{
+  if(G.guesses.length||G.done){ toast('El modo Eclipse se elige antes del primer lanzamiento'); return; }
+  eclipse=!eclipse; G.eclipse=eclipse; persist(); renderGame(); };
+function setMode(m){
+  mode=m; $('#wormholePick').style.display=m==='wormhole'?'':'none';
+  const t=todayNo();
+  if(m==='daily') newGame(t,'daily');
+  else if(m==='free') newGame(1+Math.floor(Math.random()*Math.max(t,PUZZLES.length)),'free');
+  else { renderWormhole(); newGame(Math.max(1,t-1),'wormhole'); }
+  trails=[]; G.guesses.forEach(g=>addTrail(g.rank,true)); say(''); renderGame();
+}
+function renderWormhole(){
+  const t=todayNo(), from=Math.max(1,t-13);
+  let h=''; for(let n=t-1;n>=from;n--){ const r=P.history[n]; h+=`<button class="btn ghost" data-no="${n}">#${n}${r?.counted?(r.won?' 💥':' 🛰️'):''}</button>`; }
+  $('#wormholePick').innerHTML=h||'<span style="color:var(--muted)">Aún no hay archivo.</span>';
+  $$('#wormholePick [data-no]').forEach(b=>b.onclick=()=>{ newGame(+b.dataset.no,'wormhole'); trails=[]; say(''); renderGame(); });
+}
+$$('.modes [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$$('nav [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+  $$('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  ({atlas:renderAtlas,pilot:renderPilot,rank:renderRank,feedback:renderFb}[v]||(()=>{}))();
+}
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+$('#helpBtn').onclick=()=>$('#helpModal').classList.add('on');
+
+// ───────── Atlas
+function renderAtlas(){
+  $('#atlasLead').textContent=`Has cartografiado ${P.atlas.length} de ${PUZZLES.length} cuerpos celestes. Cada impacto desbloquea una ficha.`;
+  $('#atlasGrid').innerHTML=PUZZLES.map((pz,i)=>{ const B=pz.body, got=P.atlas.includes(pz.target);
+    return got?`<div class="card atlas-card"><div class="body-visual" style="background:${B.g};box-shadow:0 0 30px ${B.glow}"></div><h4>${esc(B.name)}</h4><div class="t">${esc(B.type)}<br>${esc(B.dist)}</div><p>${esc(B.fact)}</p><div class="t">Concepto: <b>${esc(pz.target)}</b></div></div>`
+      :`<div class="card atlas-card locked"><div class="body-visual"></div><h4>???</h4><div class="t">Cuerpo sin cartografiar</div></div>`; }).join('');
+}
+// ───────── Piloto
+function renderPilot(){
+  const prof=meta.profiles[meta.active], lv=level(P.mass), L=LEVELS[lv], next=LEVELS[lv+1];
+  const days=Object.values(P.history).filter(h=>h.counted), wins=days.filter(h=>h.won);
+  const dist={}; wins.forEach(h=>dist[h.used]=(dist[h.used]||0)+1); const mx=Math.max(1,...Object.values(dist));
+  $('#pilotCard').innerHTML=`
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="font-size:64px">${L[2]}</div>
+      <div style="flex:1;min-width:220px"><div style="color:var(--muted);font-size:13px">${prof.guest?'Piloto invitado':'Licencia de piloto'} · ${esc(prof.name)}</div>
+        <h2 style="margin:2px 0">${L[0]}</h2>
+        <div class="mono" style="font-size:13px">${P.mass} masa ${next?`· siguiente: ${next[2]} ${next[0]} (${next[1]})`:''}</div>
+        <div class="progress"><i style="width:${next?(P.mass-L[1])/(next[1]-L[1])*100:100}%"></i></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${days.length}</b><span>Misiones diarias</span></div>
+      <div class="stat"><b>${days.length?Math.round(wins.length/days.length*100):0}%</b><span>Impactos</span></div>
+      <div class="stat"><b>🔁 ${P.streak}</b><span>Órbitas seguidas (récord ${P.best})</span></div>
+      <div class="stat"><b>🪐 ${P.assists}</b><span>Asistencias gravitatorias</span></div>
+    </div>
+    <h3>Evolución de masa</h3>
+    <div class="levels">${LEVELS.map((l,i)=>`<span class="${i<=lv?'got':''}">${l[2]} ${l[0]}</span>`).join('')}</div>
+    <h3>Combustible usado al impactar</h3>
+    <div class="dist-bars">${[1,2,3,4,5,6,7,8].map(n=>`<div><span class="mono" style="width:16px">${n}</span><i style="width:${(dist[n]||0)/mx*80}%"></i><span>${dist[n]||0}</span></div>`).join('')}</div>
+    <h3>Tripulación</h3>
+    <p style="color:var(--muted);font-size:14px">Suscripción sin anuncios, archivo completo y fichas exclusivas del Atlas.</p>
+    <button class="btn ${P.crew?'ghost':'violet'}" id="crewBtn">${P.crew?'Salir de Tripulación (demo)':'Unirse a Tripulación (demo)'}</button>
+    ${prof.guest?'':'<button class="btn ghost" id="logoutBtn" style="margin-left:8px">Cerrar sesión</button>'}
+    <div class="note">Demo: los datos se guardan en este navegador. En producción, la cuenta sincroniza entre dispositivos (p. ej. con Supabase).</div>`;
+  $('#crewBtn').onclick=()=>{ P.crew=!P.crew; saveP(); applyAds(); renderPilot(); renderGame(); };
+  const lo=$('#logoutBtn'); if(lo) lo.onclick=()=>switchProfile('guest');
+}
+// ───────── Ranking local
+function renderRank(){
+  const rows=Object.entries(meta.profiles).map(([id,p])=>{ const d=id===meta.active?P:store.get('grav:p:'+id,blank()); return {id,name:p.name,mass:d.mass,streak:d.streak,lv:LEVELS[level(d.mass)]}; }).sort((a,b)=>b.mass-a.mass);
+  $('#rankCard').innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:15px">
+    <tr style="color:var(--muted);font-size:12px;text-align:left"><th>#</th><th>Piloto</th><th>Cuerpo</th><th>Masa</th><th>Órbitas</th></tr>
+    ${rows.map((r,i)=>`<tr style="border-top:1px solid var(--line);${r.id===meta.active?'color:var(--accent)':''}"><td style="padding:8px 0">${i+1}</td><td>${esc(r.name)}</td><td>${r.lv[2]} ${r.lv[0]}</td><td class="mono">${r.mass}</td><td>${r.streak}</td></tr>`).join('')}</table>
+    <div class="note">Demo: aquí aparecen los pilotos de este dispositivo. En la versión online podrás crear <b>Constelaciones</b> privadas con un código de invitación y ver el ranking global.</div>`;
+}
+// ───────── Feedback
+function renderFb(){
+  $('#fbCal').style.display=$('#fbType').value==='calibracion'?'':'none';
+  $('#fbList').innerHTML=P.feedback.length?P.feedback.slice().reverse().map(f=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b style="color:var(--text)">${esc(f.type)}</b> · ${new Date(f.t).toLocaleString('es-ES')}<br>${f.word?`«${esc(f.word)}» → ${esc(f.dir)} (${esc(f.mission)})<br>`:''}${esc(f.msg)}</div>`).join(''):'Aún no has enviado ninguna señal.';
+}
+$('#fbType').onchange=renderFb;
+$('#fbForm').onsubmit=e=>{ e.preventDefault();
+  const type=$('#fbType').value, msg=$('#fbMsg').value.trim(), word=$('#fbWord').value.trim();
+  if(!msg&&!word){ toast('La señal está vacía'); return; }
+  P.feedback.push({type,msg,t:Date.now(),...(type==='calibracion'?{word,dir:$('#fbDir').value,mission:$('#fbMission').value}:{})});
+  saveP(); $('#fbMsg').value=''; $('#fbWord').value=''; renderFb(); toast('📡 Señal transmitida a la base'); };
+
+// ───────── Cuentas
+function openLogin(){
+  const prof=meta.profiles[meta.active];
+  $('#loginBody').innerHTML = prof.guest ? `
+    <h2 style="margin-top:0">🪪 Licencia de piloto</h2>
+    <p style="color:var(--muted)">Guarda tu masa, tus órbitas y tu Atlas, y entra en las clasificaciones. Tu progreso como invitado se transfiere a la licencia.</p>
+    <form id="lgForm">
+      <label>Indicativo de piloto</label><input class="f" id="lgName" placeholder="p. ej. Nébula_07" maxlength="20" required>
+      <label>Email (para el enlace mágico)</label><input class="f" id="lgMail" type="email" placeholder="tu@email.com">
+      <button class="btn violet" style="width:100%;margin-top:14px">Emitir licencia</button>
+    </form>
+    <button class="btn ghost" style="width:100%;margin-top:8px" disabled>Continuar con Google · próximamente</button>
+    ${Object.keys(meta.profiles).length>1?`<h4>Licencias en este dispositivo</h4>${Object.entries(meta.profiles).filter(([id,p])=>!p.guest).map(([id,p])=>`<button class="btn ghost" data-sw="${id}" style="margin:3px">${esc(p.name)}</button>`).join('')}`:''}
+    <div class="note">Demo sin servidor: no se envía ningún email; la licencia se guarda en este navegador.</div>`
+  : `<h2 style="margin-top:0">🪪 ${esc(prof.name)}</h2><p style="color:var(--muted)">${esc(prof.mail||'Sin email')}</p>
+     <button class="btn ghost" id="lgOut" style="width:100%">Cerrar sesión (volver a invitado)</button>`;
+  $('#loginModal').classList.add('on');
+  const f=$('#lgForm'); if(f) f.onsubmit=e=>{ e.preventDefault();
+    const name=$('#lgName').value.trim(); if(!name) return;
+    const id='p'+Date.now().toString(36);
+    meta.profiles[id]={name,mail:$('#lgMail').value.trim()};
+    store.set('grav:p:'+id,P); store.set('grav:p:guest',blank()); // transfiere progreso del invitado
+    switchProfile(id); $('#loginModal').classList.remove('on'); toast(`Bienvenida a bordo, ${name} 🚀`); };
+  $$('[data-sw]').forEach(b=>b.onclick=()=>{ switchProfile(b.dataset.sw); $('#loginModal').classList.remove('on'); });
+  const o=$('#lgOut'); if(o) o.onclick=()=>{ switchProfile('guest'); $('#loginModal').classList.remove('on'); };
+}
+function switchProfile(id){
+  meta.active=id; saveMeta(); P=store.get('grav:p:'+id,blank()); migrate();
+  $('#loginBtn').textContent=meta.profiles[id].guest?'Licencia':'👩‍🚀 '+meta.profiles[id].name;
+  applyAds(); setMode(mode); const v=$$('nav [data-v].on')[0]?.dataset.v; if(v) show(v);
+}
+$('#loginBtn').onclick=openLogin;
+
+// ───────── Anuncios y cookies
+function applyAds(){ $('#adBanner').style.display=P.crew?'none':''; }
+function cookieDone(v){ meta.cookies=v; saveMeta(); $('#cookie').classList.remove('on'); }
+$('#cookieYes').onclick=()=>cookieDone('all'); $('#cookieNo').onclick=()=>cookieDone('essential');
+$('#cookieCfg').onclick=()=>{ toast('Aquí iría el panel detallado de la CMP'); cookieDone('essential'); };
+
+// ───────── Cuenta atrás al Big Bang
+function tick(){
+  const now=new Date(), nx=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), s=Math.floor((nx-now)/1000);
+  const t=[s/3600,(s%3600)/60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+  $('#bigbang').textContent=t; $$('.cd').forEach(e=>e.textContent=t);
+  if(G&&G.mode==='daily'&&G.no!==todayNo()) setMode('daily');
+}
+setInterval(tick,1000);
+
+// ───────── Fondo de estrellas
+const sc=$('#stars'), sx=sc.getContext('2d'); let stars=[];
+function sizeStars(){ sc.width=innerWidth*devicePixelRatio; sc.height=innerHeight*devicePixelRatio;
+  stars=Array.from({length:220},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.2,p:Math.random()*6})); }
+addEventListener('resize',sizeStars); sizeStars();
+
+// ───────── Órbitas (canvas)
+const oc=$('#orbit'), ox=oc.getContext('2d'); let trails=[];
+function addTrail(rank,instant){ trails.push({rank,a:Math.random()*Math.PI*2,born:instant?-1e9:performance.now()}); }
+function radiusFor(rank,R){ const tot=ranking(G.idx).total; return rank===1?0:R*0.12+R*0.84*Math.log(rank)/Math.log(tot); }
+function draw(t){
+  // estrellas
+  sx.clearRect(0,0,sc.width,sc.height);
+  stars.forEach(s=>{ sx.globalAlpha=.35+.35*Math.sin(t/900+s.p); sx.fillStyle='#fff'; sx.beginPath(); sx.arc(s.x*sc.width,s.y*sc.height,s.r*devicePixelRatio,0,7); sx.fill(); });
+  sx.globalAlpha=1;
+  // órbita
+  const w=oc.clientWidth, dpr=devicePixelRatio; if(oc.width!==w*dpr){ oc.width=oc.height=w*dpr; }
+  const c=ox; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,w);
+  if(!G){ requestAnimationFrame(draw); return; }
+  const cx=w/2, cy=w/2, R=w/2-18, B=PUZZLES[G.idx].body, horizon=document.body.classList.contains('horizon');
+  // anillos de zona
+  [10,30,80,180].forEach((z,i)=>{ const r=radiusFor(z,R); c.strokeStyle=ZONES[i+1][2]+'55'; c.setLineDash([3,6]); c.lineWidth=1; c.beginPath(); c.arc(cx,cy,r,0,7); c.stroke();
+    c.setLineDash([]); c.fillStyle=ZONES[i+1][2]+'aa'; c.font='10px JetBrains Mono'; c.fillText(ZONES[i+1][1],cx+4,cy-r-3); });
+  // cuerpo central
+  const pulse=1+Math.sin(t/600)*.06, cr=R*0.09*(horizon?1.6+Math.sin(t/300)*.15:1);
+  const grd=c.createRadialGradient(cx,cy,0,cx,cy,cr*3.2*pulse);
+  const col=G.done&&G.won?B.glow:(horizon?'#ff5a2a':'#7c5cff');
+  grd.addColorStop(0,col+'ff'); grd.addColorStop(.3,col+'66'); grd.addColorStop(1,col+'00');
+  c.fillStyle=grd; c.beginPath(); c.arc(cx,cy,cr*3.2*pulse,0,7); c.fill();
+  c.fillStyle=G.done&&G.won?B.glow:'#000'; c.beginPath(); c.arc(cx,cy,cr,0,7); c.fill();
+  c.strokeStyle=col; c.lineWidth=1.5; c.beginPath(); c.arc(cx,cy,cr+2,0,7); c.stroke();
+  if(!G.done){ c.fillStyle='#fff'; c.font='bold 14px Space Grotesk'; c.textAlign='center'; c.fillText('?',cx,cy+5); c.textAlign='left'; }
+  // intentos
+  const last=G.guesses[G.guesses.length-1];
+  trails.forEach((tr,i)=>{ const g=G.guesses[i]; if(!g) return;
+    const target=radiusFor(tr.rank,R), age=(t-tr.born)/900, k=Math.min(1,age), ease=1-Math.pow(1-k,3);
+    const r=R+(target-R)*ease; const speed=0.00035*Math.pow(R/Math.max(r,R*.12),1.5); // Kepler
+    tr.a+=speed*16; const x=cx+Math.cos(tr.a)*r, y=cy+Math.sin(tr.a)*r, z=zone(tr.rank);
+    c.strokeStyle=z[2]+'33'; c.lineWidth=1; c.beginPath(); c.arc(cx,cy,r,0,7); c.stroke();
+    c.fillStyle=z[2]; c.shadowColor=z[2]; c.shadowBlur=g===last?16:6; c.beginPath(); c.arc(x,y,g===last?6:4.5,0,7); c.fill(); c.shadowBlur=0;
+    c.fillStyle='#e8eaffcc'; c.font=(g===last?'bold ':'')+'11px Space Grotesk'; c.fillText(g.w,x+8,y+4);
+  });
+  requestAnimationFrame(draw);
+}
+
+// ───────── Arranque
+switchProfile(meta.active);
+if(!meta.cookies) $('#cookie').classList.add('on');
+if(!meta.seenHelp){ $('#helpModal').classList.add('on'); meta.seenHelp=true; saveMeta(); }
+tick(); requestAnimationFrame(draw);
+window.__G=()=>G; // depuración
+})();
+</script>
+</body>
+</html>

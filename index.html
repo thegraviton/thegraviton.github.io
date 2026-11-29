@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAVITON · Daily Word Orbit</title>
+<meta name="description" content="GRAVITON — every concept has its pull. A daily word game of clues, gravity and orbits. Land on a new celestial body every day.">
+<meta property="og:title" content="GRAVITON · Daily Word Orbit">
+<meta property="og:description" content="Every concept has its pull. Guess today's hidden concept by its gravity.">
+<meta name="theme-color" content="#05060f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='22' fill='%23ffb347'/><ellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%237c5cff' stroke-width='5' transform='rotate(-20 50 50)'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05060f; --panel:#0d1024cc; --panel-solid:#0d1024; --line:#262b52; --text:#e8eaff; --muted:#9a9fcc;
+  --accent:#ffb347; --accent2:#7c5cff; --cyan:#5ad1ff; --danger:#ff5a6e; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mono{font-family:"JetBrains Mono",monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--cyan)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:#05060fdd;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.32em;font-size:20px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo .dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--accent) 45%,#7a3a00);box-shadow:0 0 14px var(--accent)}
+.tag{font-size:12px;color:var(--muted);letter-spacing:.06em}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 13px;font-size:14px;color:var(--muted)}
+nav button.on{color:var(--text);border-color:var(--line);background:#141938}
+.pilot-btn{background:linear-gradient(135deg,var(--accent2),#4a2fd0)!important;color:#fff!important;border:none!important}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.view{display:none}.view.on{display:block}
+.event{display:none;margin:0 0 14px;padding:12px 16px;border-radius:var(--r);border:1px solid #6b4a1a;background:linear-gradient(90deg,#2a1a08cc,#1a1440cc);font-size:14px}
+.event.on{display:block}
+.event b{color:var(--accent)}
+.game{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.game{grid-template-columns:1fr}.orbit-wrap{width:min(100%,360px);margin:0 auto}}
+@media (max-width:1000px){.tag{display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(6px)}
+.orbit-wrap{position:relative;aspect-ratio:1/1;padding:0;overflow:hidden}
+#orbit{width:100%;height:100%;display:block}
+.orbit-legend{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--muted)}
+.orbit-top{position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.mission-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.mission-head h2{margin:0;font-size:22px;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#0a0d20}
+.pill.hot{color:var(--accent);border-color:#6b4a1a}
+.diff{letter-spacing:2px;color:var(--accent)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.modes button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0a0d20;color:var(--muted)}
+.modes button.on{color:var(--text);border-color:var(--accent2);background:#1a1544}
+.hints{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.hint{border-left:3px solid var(--accent);padding:8px 12px;background:#14112a;border-radius:0 10px 10px 0}
+.hint small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.hint.locked{border-left-color:var(--line);color:var(--muted);background:#0a0d20;font-style:italic}
+.hint.intel{border-left-color:var(--cyan)}
+.fuel{display:flex;align-items:center;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+.fuel .cells{display:flex;gap:4px}
+.fuel .cell{width:18px;height:22px;border-radius:4px;background:linear-gradient(180deg,#ffd27a,#ff8a1a);box-shadow:0 0 8px #ff8a1a66}
+.fuel .cell.empty{background:#1a1d3a;box-shadow:none}
+.timer{margin-left:auto;font-size:13px;color:var(--muted)}
+form.guess{display:flex;gap:8px}
+form.guess input{flex:1;min-width:0;background:#070918;border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);font:inherit;font-size:17px;outline:none}
+form.guess input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #7c5cff33}
+.btn{border:none;border-radius:12px;padding:12px 18px;background:linear-gradient(135deg,var(--accent),#ff7a1a);color:#1a0d00;font-weight:700}
+.btn.ghost{background:#141938;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.violet{background:linear-gradient(135deg,var(--accent2),#4a2fd0);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools .btn{font-size:13px;padding:8px 12px}
+.msg{min-height:22px;font-size:14px;color:var(--cyan);margin-top:8px}
+.guesses{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.g{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0a0d20;position:relative;overflow:hidden}
+.g .bar{position:absolute;left:0;top:0;bottom:0;opacity:.18;pointer-events:none}
+.g .row{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+.g .w{font-weight:700;font-size:17px}
+.g .zone{font-size:12px;color:var(--muted)}
+.g .dist{font-size:13px}
+.g.last{border-color:var(--accent2)}
+.vecs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;position:relative}
+.vec{font-size:11.5px;padding:3px 8px;border-radius:999px;background:#151a3a;color:#c9ccf0;border:1px solid #232850}
+.vec.up{color:#ffcf8a}.vec.down{color:#8fd8ff}.vec.eq{color:var(--muted)}
+body.horizon .orbit-wrap{box-shadow:inset 0 0 120px #000,0 0 40px #ff5a2a44}
+body.horizon #orbit{filter:saturate(1.4) contrast(1.15)}
+body.horizon .hint-horizon{display:block}
+.hint-horizon{display:none;color:var(--danger);font-size:13px;letter-spacing:.06em;margin-top:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+h2.sec{font-size:24px;margin:4px 0 4px}
+p.lead{color:var(--muted);margin:0 0 16px}
+.body-visual{width:110px;height:110px;border-radius:50%;margin:8px auto 10px;position:relative;overflow:hidden}
+.atlas-card{text-align:center;position:relative}
+.atlas-card.locked .body-visual{background:#0c0f24!important;box-shadow:inset 0 0 20px #000!important}
+.atlas-card h4{margin:4px 0 2px}
+.atlas-card .t{font-size:12px;color:var(--muted)}
+.atlas-card p{font-size:13px;color:#c5c8ee;text-align:left}
+.rare{position:absolute;top:10px;right:10px;font-size:11px;color:var(--accent);border:1px solid #6b4a1a;border-radius:999px;padding:2px 8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#0a0d20;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.progress{height:10px;background:#141938;border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.levels span{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.levels span.got{color:var(--text);border-color:var(--accent2);background:#1a1544}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input.f,select.f,textarea.f{width:100%;background:#070918;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit}
+textarea.f{min-height:110px;resize:vertical}
+.modal{position:fixed;inset:0;z-index:50;background:#02030acc;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:22px;position:relative}
+.modal .x{position:absolute;right:12px;top:10px;background:none;border:none;font-size:22px;color:var(--muted)}
+.result-hero{text-align:center}
+.result-hero h3{margin:2px 0;font-size:24px}
+.habit{display:flex;gap:12px;align-items:center;background:#0a0d20;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.habit .e{font-size:36px}
+.share-pre{background:#070918;border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px}
+.countdown{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+.countdown b{color:var(--text);font-family:"JetBrains Mono",monospace}
+.bell{background:#0a0d20;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;position:relative}
+.bell h4{margin:0 0 2px;font-size:15px}
+.bell .sub{font-size:12px;color:var(--muted)}
+.bell svg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.bell .tip{position:absolute;pointer-events:none;background:#1a1544;border:1px solid var(--accent2);border-radius:8px;padding:4px 8px;font-size:12px;display:none;white-space:nowrap}
+.score-break{font-size:12px;color:var(--muted);margin-top:4px}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:70;background:#1a1544;border:1px solid var(--accent2);padding:10px 16px;border-radius:12px;display:none}
+.toast.on{display:block}
+.note{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:12px}
+footer{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--muted);padding:10px 16px 24px}
+footer button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0 6px}
+.sponsor{position:relative;z-index:1;max-width:1180px;margin:0 auto 12px;padding:0 16px;display:none}
+.sponsor.on{display:block}
+.sponsor .slot{border:1px dashed #3a3f6e;border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--muted)}
+@media (max-width:600px){
+  header{padding:8px 12px;flex-wrap:wrap}
+  .tag{display:none}
+  nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  nav button{white-space:nowrap;font-size:13px;padding:6px 10px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<header>
+  <div class="logo"><span class="dot"></span>GRAVITON</div>
+  <div class="tag" id="tagline">Every concept has its pull.</div>
+  <nav>
+    <button data-v="game" class="on">🚀 Mission</button>
+    <button data-v="atlas">🗺️ Atlas</button>
+    <button data-v="pilot">👩‍🚀 Pilot</button>
+    <button data-v="rank">✨ Constellation</button>
+    <button data-v="feedback">📡 Signal Base</button>
+    <button id="helpBtn" aria-label="How to play">?</button>
+    <button id="loginBtn" class="pilot-btn">Pilot licence</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-game" class="view on">
+    <div class="event" id="eventBanner"></div>
+    <div class="game">
+      <div class="card orbit-wrap">
+        <canvas id="orbit" aria-label="Orbit map of your guesses"></canvas>
+        <div class="orbit-top"><span id="otLeft">Hidden body</span><span id="otRight"></span></div>
+        <div class="orbit-legend">Closer to the centre = stronger pull</div>
+      </div>
+      <div class="card">
+        <div class="mission-head">
+          <div>
+            <h2 id="mTitle">Mission #—</h2>
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="pill" id="mDate"></span>
+              <span class="pill">Difficulty <span class="diff" id="mDiff"></span></span>
+              <span class="pill hot" id="mCat" style="display:none"></span>
+            </div>
+          </div>
+          <span class="pill mono" title="Time until the next mission">💥 Big Bang in <span id="bigbang">--:--:--</span></span>
+        </div>
+        <div class="modes">
+          <button data-mode="daily" class="on">☀️ Daily</button>
+          <button data-mode="wormhole">🌀 Wormhole</button>
+          <button data-mode="free">🛰️ Free Orbit</button>
+          <button id="eclipseBtn" title="No telemetry, no vectors. Mass ×1.25">🌘 Eclipse: off</button>
+        </div>
+        <div id="wormholePick" style="display:none;margin:8px 0" class="tools"></div>
+        <div class="hints" id="hints"></div>
+        <div class="fuel"><span>⛽</span><div class="cells" id="fuelCells"></div><span class="mono" id="fuelTxt"></span><span class="timer mono" id="timer" title="Flight time (starts when you start typing)">⏱ 0:00</span></div>
+        <form class="guess" id="guessForm" autocomplete="off">
+          <input id="guessIn" placeholder="Launch a concept…" maxlength="30" autocapitalize="off" spellcheck="false" aria-label="Your guess">
+          <button class="btn" id="launchBtn">Launch</button>
+        </form>
+        <div class="hint-horizon">⚠ EVENT HORIZON · last launch</div>
+        <div class="tools">
+          <button class="btn ghost" id="scanBtn">🔬 Spectral scan · 2⛽</button>
+          <button class="btn ghost" id="probeBtn">🛰️ Probe · 3⛽</button>
+          <button class="btn ghost" id="resultBtn" style="display:none">📜 Flight log</button>
+        </div>
+        <div class="msg" id="msg" role="status"></div>
+        <div class="guesses" id="guesses"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-atlas" class="view">
+    <h2 class="sec">Star Atlas</h2>
+    <p class="lead" id="atlasLead"></p>
+    <div class="grid" id="atlasGrid"></div>
+  </section>
+
+  <section id="v-pilot" class="view"><div class="card" id="pilotCard"></div></section>
+
+  <section id="v-rank" class="view">
+    <h2 class="sec">Constellation</h2>
+    <p class="lead">More mass, more gravity, higher in the sky.</p>
+    <div class="card" id="rankCard"></div>
+  </section>
+
+  <section id="v-feedback" class="view">
+    <div class="game">
+      <div class="card">
+        <h2 class="sec">📡 Signal Base</h2>
+        <p class="lead">Found a bug? Got an idea? Think a word should orbit closer? Transmit.</p>
+        <form id="fbForm">
+          <label for="fbType">Signal type</label>
+          <select class="f" id="fbType">
+            <option value="calibration">🎯 A word should be closer / further</option>
+            <option value="bug">🐞 Bug</option>
+            <option value="idea">💡 Idea</option>
+            <option value="other">🛸 Something else</option>
+          </select>
+          <div id="fbCal">
+            <label for="fbWord">Word you tried</label><input class="f" id="fbWord" placeholder="e.g. magnet">
+            <label for="fbMission">Mission</label><input class="f" id="fbMission" readonly>
+            <label for="fbDir">It should be…</label>
+            <select class="f" id="fbDir"><option>Closer</option><option>Further</option></select>
+          </div>
+          <label for="fbMsg">Message</label><textarea class="f" id="fbMsg" placeholder="Tell us more…"></textarea>
+          <div style="margin-top:12px"><button class="btn violet">Transmit signal</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Signals sent</h3>
+        <div id="fbList" style="font-size:14px;color:var(--muted)">No signals sent yet.</div>
+        <div class="note" id="fbNote"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="sponsor" id="sponsor"><div class="slot" id="sponsorSlot"></div></div>
+<footer>GRAVITON · <span id="footTag">Words with gravitas.</span> · <button id="privacyBtn">Privacy</button><span id="advertise"></span></footer>
+
+<div class="modal" id="resultModal"><div class="box"><button class="x" data-close aria-label="Close">×</button><div id="resultBody"></div></div></div>
+<div class="modal" id="loginModal"><div class="box"><button class="x" data-close aria-label="Close">×</button><div id="loginBody"></div></div></div>
+<div class="modal" id="privacyModal"><div class="box"><button class="x" data-close aria-label="Close">×</button>
+  <h2 style="margin-top:0">Privacy</h2>
+  <p>GRAVITON has no ads and no tracking cookies. Your progress is stored in your browser (localStorage).</p>
+  <p>If you get a pilot licence, we store your email, callsign and game stats so you can play on any device. Daily results are saved anonymously to build the community curve.</p>
+  <p>You can ask for your data to be deleted at any time through the Signal Base.</p>
+  <p class="note">Template text — review it with a legal adviser before launch.</p>
+</div></div>
+<div class="modal" id="helpModal"><div class="box"><button class="x" data-close aria-label="Close">×</button>
+  <h2 style="margin-top:0">How to fly</h2>
+  <p>Every day a <b>concept</b> hides at the centre of an orbit: an invention, a place, a phenomenon, an idea. You start with one vague clue and launch words to get closer.</p>
+  <p><b>🌀 Gravity (affinity)</b>: each word lands in an orbit. The more related it is, the closer to the centre. Its distance is its rank: the target sits at <b>0</b>.</p>
+  <p style="font-size:14px;color:var(--muted)">Deep Space → Drift → High Orbit → Stable Orbit → Orbital Capture → 💥 Impact</p>
+  <p><b>🧭 Mass vectors (scale)</b>: arrows show how the target compares to your word in <i>size, age, abstraction, speed and everydayness</i>. ▲ a bit more · ▲▲ much more · ▲▲▲ way more (▼ less).</p>
+  <p><b>⛽ Fuel</b>: 8 units, 1 per launch. Telemetry (a sharper clue) arrives on launches 3 and 6. Scan and Probe cost extra fuel.</p>
+  <p><b>⏱ Score</b>: fewer launches and a faster flight score higher. The clock starts when you start typing.</p>
+  <p><b>☄️ Special days</b>: meteor showers double your mass; holidays bring rare Atlas cards.</p>
+  <button class="btn" data-close style="width:100%;margin-top:8px">Lift off!</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js?v=1.0.2"></script>
+<script src="js/content.js?v=1.0.2"></script>
+<script src="js/vocab-extra.js?v=1.0.2"></script>
+<script>
+  // Load the Supabase client only when the game is configured to go online.
+  if (GRAVITON_CONFIG.SUPABASE_URL) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>');
+</script>
+<script src="js/backend.js?v=1.0.2"></script>
+<script src="js/game.js?v=1.0.2"></script>
+</body>
+</html>
