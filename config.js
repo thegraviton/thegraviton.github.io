@@ -7,7 +7,7 @@ window.GRAVITON_CONFIG = {
   SEED: 20261130,
 
   // Public URL of the game, used in the share text. e.g. "https://playgraviton.com"
-  SITE_URL: "",
+  SITE_URL: "https://thegraviton.github.io/",
 
   // Supabase (accounts, global bell curve, leaderboard, feedback).
   // Leave empty to run fully offline: progress lives in the browser and the curve shows your own flights.

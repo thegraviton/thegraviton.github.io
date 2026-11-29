@@ -13,7 +13,7 @@ Juego diario de palabras con pistas, gravedad y órbitas. Es una web estática (
 | `js/game.js` | Motor: afinidad, calendario diario, puntuación, campana de Gauss, cuentas |
 | `js/backend.js` | Modo sin conexión (localStorage) o modo online (Supabase) |
 | `supabase/schema.sql` | Tablas, permisos (RLS) y funciones para Supabase |
-| `legacy-es/` | La versión anterior en español |
+| `../graviton-legacy-es/` | La versión anterior en español (fuera del repositorio) |
 
 ## Probarlo en local
 
